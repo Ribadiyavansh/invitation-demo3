@@ -29,8 +29,8 @@
   --brass:#a7803a;
   --brass-hi:#d9b86a;
   --night:#16110d;
-  --display:"Bodoni Moda", "Didot", Georgia, serif;
-  --body:"Spectral", Georgia, serif;
+  --display:"Bodoni Moda", "Didot", "Tiro Devanagari Hindi", Georgia, serif;
+  --body:"Spectral", "Tiro Devanagari Hindi", Georgia, serif;
   --deva:"Tiro Devanagari Hindi", serif;
   --pad:clamp(20px, 6vw, 56px);
   --safe-b:env(safe-area-inset-bottom, 0px);
@@ -103,7 +103,7 @@ button,input,textarea{font:inherit;color:inherit}
 /* ============ SHARED ============ */
 section{position:relative;z-index:2;padding:80px var(--pad)}
 .wrap{max-width:660px;margin:0 auto}
-.label{font-size:11.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--sindoor);font-weight:500}
+.label{font-size:12.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--sindoor);font-weight:500}
 h2{font-family:var(--display);font-weight:500;font-size:clamp(34px,9vw,50px);line-height:1.05;margin:.3em 0 .1em;font-variation-settings:"opsz" 72}
 h2 em{font-weight:400}
 h2 .deva{display:block;font-size:.46em;color:var(--mor);margin-top:.4em;font-style:normal}
@@ -136,7 +136,7 @@ h2 .deva{display:block;font-size:.46em;color:var(--mor);margin-top:.4em;font-sty
 .card .sang::before,.card .sang::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(167,128,58,.9))}
 .card .sang::after{transform:scaleX(-1)}
 .card .sign{margin-top:30px;padding-top:22px;border-top:1px solid rgba(167,128,58,.3);font-size:15px;letter-spacing:.04em}
-.card .sign span{display:block;font-size:11.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--sindoor);margin-bottom:4px}
+.card .sign span{display:block;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--sindoor);margin-bottom:4px}
 
 /* ============ EVENTS (tap-to-unroll scrolls) ============ */
 .events{background:linear-gradient(180deg,var(--chuna),var(--chuna-2))}
@@ -150,12 +150,12 @@ h2 .deva{display:block;font-size:.46em;color:var(--mor);margin-top:.4em;font-sty
   box-shadow:inset 0 10px 10px -10px rgba(80,50,20,.45), inset 0 -10px 10px -10px rgba(80,50,20,.45);-webkit-tap-highlight-color:transparent}
 .head .date{text-align:center;padding-right:14px;min-width:58px;border-right:1px solid rgba(167,128,58,.45);line-height:1}
 .head .date b{display:block;font-family:var(--display);font-weight:600;font-size:34px}
-.head .date small{display:block;font-size:10px;letter-spacing:.14em;white-space:nowrap;text-transform:uppercase;color:var(--sindoor);margin-top:6px}
+.head .date small{display:block;font-size:11px;letter-spacing:.1em;white-space:nowrap;text-transform:uppercase;color:var(--sindoor);margin-top:6px}
 .head h3{font-family:var(--display);font-weight:600;font-size:20px;line-height:1.2;font-variation-settings:"opsz" 24}
 .head h3 .deva{display:block;font-size:15px;color:var(--mor);margin-top:3px}
 .paper{margin:0 10px;overflow:hidden;background:#f7efdf;
   background-image:linear-gradient(90deg,rgba(120,80,30,.09),transparent 7%,transparent 93%,rgba(120,80,30,.09));
-  display:grid;grid-template-rows:0fr;transition:grid-template-rows 1.1s cubic-bezier(.5,0,.2,1)}
+  display:grid;grid-template-rows:0fr;transition:grid-template-rows .8s cubic-bezier(.5,0,.2,1)}
 .scroll.in .paper{grid-template-rows:1fr}
 .paper-in{min-height:0}
 .ev{padding:4px 24px 26px;margin:0 6px;border-top:1px dashed rgba(167,128,58,.45)}
@@ -203,7 +203,7 @@ h2 .deva{display:block;font-size:.46em;color:var(--mor);margin-top:.4em;font-sty
 .clock b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(38px,11.5vw,64px);line-height:1;color:#f7e6bc;
   font-variant-numeric:tabular-nums lining-nums;font-variation-settings:"opsz" 96}
 .clock b.dv{font-family:var(--deva);font-size:clamp(34px,10vw,56px)}
-.clock small{display:block;margin-top:10px;font-size:10.5px;letter-spacing:.28em;text-transform:uppercase;color:rgba(239,228,205,.62)}
+.clock small{display:block;margin-top:10px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(239,228,205,.62)}
 .count .when{margin-top:22px;font-style:italic;font-weight:300;color:rgba(239,228,205,.86)}
 .count-actions{margin-top:22px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .ghost{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;background:none;border:1px solid rgba(217,184,106,.55);
@@ -232,7 +232,7 @@ h2 .deva{display:block;font-size:.46em;color:var(--mor);margin-top:.4em;font-sty
 .rsvp .card > .center{margin-bottom:28px}
 .rsvp .by{margin-top:8px;font-size:15px;color:var(--ink-soft);font-style:italic;font-weight:300}
 .fld{margin-top:22px}
-.fld > label,.fld > .lbl{display:block;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:8px}
+.fld > label,.fld > .lbl{display:block;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:8px}
 .fld input[type=text],.fld textarea{width:100%;border:0;border-bottom:1px solid rgba(28,37,71,.4);background:transparent;padding:10px 0;font-size:19px;border-radius:0;-webkit-appearance:none}
 .fld textarea{font-size:16px;min-height:70px;resize:vertical}
 .fld input:focus,.fld textarea:focus{outline:none;border-bottom-color:var(--mor);box-shadow:0 1px 0 var(--mor)}
@@ -248,7 +248,7 @@ h2 .deva{display:block;font-size:.46em;color:var(--mor);margin-top:.4em;font-sty
 .stepper{display:flex;align-items:center;border:1px solid rgba(28,37,71,.35)}
 .stepper button{width:46px;height:46px;border:0;background:none;font-size:22px;cursor:pointer;line-height:1}
 .stepper output{min-width:40px;text-align:center;font-family:var(--display);font-size:22px}
-.addnote{margin-top:20px;background:none;border:0;padding:6px 0;font-size:15px;font-style:italic;color:var(--mor);cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.addnote{margin-top:14px;min-height:44px;background:none;border:0;padding:6px 0;font-size:15px;font-style:italic;color:var(--mor);cursor:pointer;text-decoration:underline;text-underline-offset:4px}
 .err{color:var(--sindoor);font-size:14px;margin-top:6px;display:none}
 .fld.bad .err{display:block}
 .fld.bad input{border-bottom-color:var(--sindoor)}
@@ -265,16 +265,18 @@ h2 .deva{display:block;font-size:.46em;color:var(--mor);margin-top:.4em;font-sty
 .closing-img img{width:100%;height:100%;object-fit:cover;object-position:center 22%}
 .closing-img::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--night) 0%,rgba(22,17,13,.6) 22%,transparent 48%)}
 .closing-in{position:relative;padding:0 var(--pad) calc(54px + var(--safe-b));margin-top:-40px;text-align:center}
-.closing .deva-big{font-family:var(--deva);font-size:clamp(32px,9vw,48px);line-height:1.2;color:#f7ead0}
-.closing p{max-width:24em;margin:14px auto 0;color:rgba(243,231,207,.82);font-weight:300}
+.closing .deva-big{font-family:var(--deva);font-size:clamp(32px,9vw,48px);line-height:1.2;color:#fff3dc}
+.closing p{max-width:24em;margin:14px auto 0;color:rgba(247,236,214,.9);font-weight:400}
 .closing .fam{margin-top:22px;font-family:var(--display);font-style:italic;font-weight:400;font-size:21px;color:var(--brass-hi)}
-.closing .btn{margin-top:28px;background:transparent;color:#f3e7cf;box-shadow:0 0 0 1px rgba(217,184,106,.75)}
-.closing .tiny{margin-top:30px;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:rgba(243,231,207,.45)}
+.closing .btn{margin-top:28px;background:rgba(217,184,106,.12);color:#fbf1dc;box-shadow:0 0 0 1px rgba(217,184,106,.95)}
+.closing .tiny{margin-top:30px;font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:rgba(243,231,207,.72)}
+.closing .tiny .deva{letter-spacing:.04em;text-transform:none;font-size:13px}
 
 .pill{position:fixed;z-index:40;right:16px;bottom:calc(16px + var(--safe-b));min-height:46px;padding:0 20px;display:flex;align-items:center;background:var(--ink);color:#f7ecd6;
   text-decoration:none;font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;border-radius:23px;
   box-shadow:0 0 0 1px rgba(217,184,106,.8), 0 6px 20px rgba(20,20,40,.35);transform:translateY(120px);transition:transform .45s cubic-bezier(.2,.7,.2,1)}
 .pill.show{transform:none}
+.pill.show.away{transform:translateY(120px)}
 
 @media (min-width:760px){
   body{font-size:18px}
@@ -294,6 +296,13 @@ h2 .deva{display:block;font-size:.46em;color:var(--mor);margin-top:.4em;font-sty
   .closing-img{height:100svh}
   .closing-img::after{background:linear-gradient(270deg,var(--night) 0%,rgba(22,17,13,.4) 25%,transparent 50%)}
   .closing-in{margin-top:0;padding:60px}
+}
+@media (max-width:380px){
+  .scroll{padding:0 4px}
+  .paper,.head{margin:0 6px}.head{width:calc(100% - 12px);padding:14px 10px 14px 12px;gap:12px}
+  .ev{padding:4px 14px 24px;margin:0 2px}
+  .ev dl{gap:6px 12px}
+  .clock small{letter-spacing:.08em;font-size:11px}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition-duration:.01ms!important}
@@ -594,7 +603,7 @@ h2 .deva{display:block;font-size:.46em;color:var(--mor);margin-top:.4em;font-sty
     <p>The door will be open and the diyas lit. Come early, stay late, and bring your dancing shoes.</p>
     <div class="fam">Rathore &amp; Shekhawat parivar</div>
     <button class="btn" id="share" type="button">Share this invitation</button>
-    <div class="tiny">Rajkot · फरवरी २०२७</div>
+    <div class="tiny">Rajkot · <span class="deva">फरवरी २०२७</span></div>
   </div>
 </footer>
 </main>
@@ -624,12 +633,14 @@ h2 .deva{display:block;font-size:.46em;color:var(--mor);margin-top:.4em;font-sty
   function start(){ if (started) return; started = true; revealObserver(); parallax(); pill(); }
 
   function revealObserver(){
-    var els = document.querySelectorAll('.reveal, .scroll');
-    if (!('IntersectionObserver' in window)){ els.forEach(function(e){e.classList.add('in')}); return; }
-    var io = new IntersectionObserver(function(list){
-      list.forEach(function(en){ if (en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } });
-    }, {rootMargin:'0px 0px -10% 0px', threshold:0.05});
-    els.forEach(function(e){ io.observe(e); });
+    var els = document.querySelectorAll('.reveal'), scrolls = document.querySelectorAll('.scroll');
+    if (!('IntersectionObserver' in window)){ els.forEach(function(e){e.classList.add('in')}); scrolls.forEach(function(e){e.classList.add('in')}); return; }
+    function once(o){ return function(list){ list.forEach(function(en){ if (en.isIntersecting){ en.target.classList.add('in'); o.io.unobserve(en.target); } }); }; }
+    var r = {}; r.io = new IntersectionObserver(once(r), {rootMargin:'0px 0px -10% 0px', threshold:0.05});
+    els.forEach(function(e){ r.io.observe(e); });
+    // Scrolls unroll before they reach the screen (and stay open), so no line is ever hidden while reading.
+    var s = {}; s.io = new IntersectionObserver(once(s), {rootMargin:'100% 0px 40% 0px', threshold:0});
+    scrolls.forEach(function(e){ s.io.observe(e); });
   }
   function parallax(){
     if (reduce) return;
@@ -645,6 +656,12 @@ h2 .deva{display:block;font-size:.46em;color:var(--mor);margin-top:.4em;font-sty
     var hiders = [document.getElementById('rsvp'), document.querySelector('.closing')], vis = new Set();
     var io = new IntersectionObserver(function(l){ l.forEach(function(en){ en.isIntersecting ? vis.add(en.target) : vis.delete(en.target); }); hide = vis.size > 0; set(); });
     hiders.forEach(function(h){ io.observe(h); });
+    var lastY = scrollY, tick = false;
+    addEventListener('scroll', function(){
+      if (tick) return; tick = true;
+      requestAnimationFrame(function(){ var y = scrollY, d = y - lastY;
+        if (Math.abs(d) > 6){ p.classList.toggle('away', d > 0); lastY = y; } tick = false; });
+    }, {passive:true});
   }
 
   /* ---------- countdown ---------- */
