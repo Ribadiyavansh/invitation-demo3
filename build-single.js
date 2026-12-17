@@ -1,6 +1,6 @@
 // Builds invitation-single.html: the same page with every image inlined,
 // so it can be sent as one file (WhatsApp document, email, Drive).
-// Usage, from this folder:  node build-single.js
+// Usage, from this folder:  python make-single-images.py  then  node build-single.js
 const fs = require("fs");
 const path = require("path");
 
@@ -10,10 +10,13 @@ const MIME = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
 const cache = {};
 
 html = html.replace(/images\/[\w-]+\.(jpg|jpeg|png|webp)/g, (ref) => {
+  if (ref.includes("og-cover")) return ref; // link previews need a real URL
   if (!cache[ref]) {
-    const file = path.join(root, ref);
+    // prefer the light copy from make-single-images.py, so the file stays small enough to send
+    const light = path.join("images", "single", path.basename(ref, path.extname(ref)) + ".webp");
+    const file = fs.existsSync(path.join(root, light)) ? path.join(root, light) : path.join(root, ref);
     if (!fs.existsSync(file)) { console.warn("missing", ref); return ref; }
-    cache[ref] = `data:${MIME[path.extname(ref)]};base64,` + fs.readFileSync(file).toString("base64");
+    cache[ref] = `data:${MIME[path.extname(file)]};base64,` + fs.readFileSync(file).toString("base64");
     console.log("inlined", ref);
   }
   return cache[ref];
