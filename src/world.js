@@ -11,7 +11,12 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) 
 export async function makeWorld(canvas, PHOTOS, STILL) {
   const gl = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   gl.outputColorSpace = T.LinearSRGBColorSpace; gl.autoClear = false; gl.setClearColor(0x16110d);
-  const img = (src, tries = 4) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => tries > 1 ? setTimeout(() => img(src, tries - 1).then(ok, no), 700 * (5 - tries)) : no(new Error("picture did not load")); i.src = src; });
+  const show = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error("picture did not load")); i.src = src; });
+  let heard = 0; const pull = async (src, k) => { // a download that notices when the signal has gone quiet; every second try takes a fresh connection
+    const stop = new AbortController(), alive = () => { heard = performance.now(); }; alive(); const t = setInterval(() => { if (performance.now() - heard > 6000 + 3000 * k) stop.abort(); }, 500);      // quiet = nothing arriving for any picture
+    try { const r = await fetch(src, { signal: stop.signal, credentials: k % 2 ? "omit" : "same-origin" }); if (!r.ok) throw new Error("picture did not load"); const bits = [], rd = r.body.getReader(); for (; ;) { const { done, value } = await rd.read(); if (done) break; bits.push(value); alive(); }
+      const u = URL.createObjectURL(new Blob(bits, { type: r.headers.get("content-type") || "" })); try { return await show(u); } finally { URL.revokeObjectURL(u); } } finally { clearInterval(t); } };
+  const img = async src => { const web = /^http/.test(location.protocol) && !src.startsWith("data:"); for (let k = 0; ; k++) try { return await (web ? pull(src, k) : show(src)); } catch (e) { if (k > 3) throw e; await new Promise(r => setTimeout(r, 500 * (k + 1))); } };
   const tex = (i, mip = true) => { const t = new T.Texture(i); t.generateMipmaps = mip; t.minFilter = mip ? T.LinearMipmapLinearFilter : T.LinearFilter; t.anisotropy = mip ? 4 : 1; t.needsUpdate = true; return t; };
   const paint = (w, h, f) => { const c = document.createElement("canvas"); c.width = w; c.height = h; f(c.getContext("2d"), w, h); return c; };
   const pics = {}, coming = {}, pause = ms => new Promise(r => setTimeout(r, ms));
