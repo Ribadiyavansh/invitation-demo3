@@ -14,7 +14,8 @@ export async function makeWorld(canvas, PHOTOS, STILL) {
   const img = (src, tries = 4) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => tries > 1 ? setTimeout(() => img(src, tries - 1).then(ok, no), 700 * (5 - tries)) : no(new Error("picture did not load")); i.src = src; });
   const tex = (i, mip = true) => { const t = new T.Texture(i); t.generateMipmaps = mip; t.minFilter = mip ? T.LinearMipmapLinearFilter : T.LinearFilter; t.anisotropy = mip ? 4 : 1; t.needsUpdate = true; return t; };
   const paint = (w, h, f) => { const c = document.createElement("canvas"); c.width = w; c.height = h; f(c.getContext("2d"), w, h); return c; };
-  const pics = {}, get = async n => pics[n] ||= tex(await img(PHOTOS[n]), !n.startsWith("sky"));
+  const pics = {}, coming = {}, pause = ms => new Promise(r => setTimeout(r, ms));
+  const get = n => coming[n] ||= img(PHOTOS[n]).then(i => pics[n] = tex(i, !n.startsWith("sky"))).catch(e => { delete coming[n]; throw e; });
   const [door, mask] = await Promise.all([get("door"), get("sky"), get("dusk"), get("sky-dusk")]);
 
   /* ---------- courtyard ---------- */
@@ -138,7 +139,12 @@ export async function makeWorld(canvas, PHOTOS, STILL) {
   const st = { p: 0, drag: null, knock: -1, walk: 0, stage: "door", pan: 0, panTo: 0, now: "dusk", next: "dusk", x: null, guests: 2 };
   let want = "dusk";
   async function setTime(n, quick) {
-    if (want === n && !(quick && u.m.value < 1 && st.now !== n)) return; want = n; const sk = "sky-" + n.replace("crowd-", ""); await Promise.all([get(n), get(sk)]); if (want !== n) return;
+    if (want === n && !(quick && u.m.value < 1 && st.now !== n)) return; want = n; const sk = "sky-" + n.replace("crowd-", "");
+    if (!pics[n] || !pics[sk]) { if (n !== "dusk") swap("dusk", "sky-dusk", quick); quick = false; try { await Promise.all([get(n), get(sk)]); } catch { return; } if (want !== n) return; }      // until it arrives: the empty courtyard, never another day's guests
+    swap(n, sk, quick);
+  }
+  function swap(n, sk, quick) {
+    if (st.next === n && u.m.value === 0 && st.now === n) return;
     if (u.m.value > .5) { u.A.value = u.B.value; u.sA.value = u.sB.value; st.now = st.next; }
     st.next = n; u.B.value = pics[n]; u.sB.value = pics[sk]; u.m.value = quick || STILL ? 1 : 0; api.dirty = 4;
   }
@@ -185,14 +191,18 @@ export async function makeWorld(canvas, PHOTOS, STILL) {
       if (lamps(now, dt)) busy = true; shoot(yard, s);
       if (f.stage === "funcs" && closeB) { // the close-up opens through the door's arch, then the petals fall over both
         if (near.key !== f.key) { if (STILL || near.c < .02) { near.key = f.key; near.c = 0; } else near.c = Math.max(0, near.c - dt / 260); }
-        else { const to = STILL ? (f.sub > .55 ? 1 : 0) : f.near; near.c += (to - near.c) * (STILL ? 1 : 1 - Math.exp(-dt / 110)); if (Math.abs(near.c - to) < .002) near.c = to; }
+        else { const has = pics["close-" + near.key], to = !has ? 0 : STILL ? (f.sub > .55 ? 1 : 0) : f.near; if (!has && !coming["close-" + near.key]) get("close-" + near.key).catch(() => { }); near.c += (to - near.c) * (STILL ? 1 : 1 - Math.exp(-dt / 110)); if (Math.abs(near.c - to) < .002) near.c = to; }
         if (near.c > .002 && pics["close-" + near.key]) { const q = closeB.u, wide = asp() > 1; q.map.value = pics["close-" + near.key]; q.area.value.set(area.w, area.h); q.grow.value = near.c * near.c * (3.4 + Math.max(0, asp() - .7) * 3.4); q.whole.value = near.c > .995 ? 1 : 0; q.zoom.value = STILL ? 1 : 1.14 - .12 * clamp((f.sub - .5) * 2); q.at.value.set(.5 + st.pan * .22 + (near.key === "wedding" ? .08 : 0), wide ? .44 : .46); over(closeB.scene); }
         if (!STILL) { petals.step(f.key, area.w, area.h, dt); over(petals.sheet.scene); busy = true; }
       }
       return busy;
     },
-    async rest() { const wait = () => new Promise(r => setTimeout(r, 60)); await festive(); for (const n of ["mehendi", "haldi", "wedding", "brunch"]) for (const k of ["crowd-" + n, "close-" + n, "sky-" + n]) { gl.initTexture(await get(k)); await wait(); }
-      const cloth = await get("cloth"); road = makeRoad({ cloth, door, frameGeo: slim, jambGeo: jamb(.42), jambM, bowl, clay, glowT, flameT, tex, colonnade, pitch: PITCH, yard: pics.dusk }); if (api.placeNames) road.names(...api.placeNames); await get("wedding"); await buildHall(); prints.forEach(p => gl.initTexture(p.pic.material.map)); await gl.compileAsync(hall, cam); api.dirty = 4; },
+    async rest() { // three pictures at a time, in the order a guest meets them
+      const warmUp = async n => { gl.initTexture(await get(n)); await pause(30); }, fn = n => [() => Promise.all([warmUp("crowd-" + n), warmUp("sky-" + n)]), () => warmUp("close-" + n)];
+      const makeWay = async () => { const cloth = await get("cloth"); road = makeRoad({ cloth, door, frameGeo: slim, jambGeo: jamb(.42), jambM, bowl, clay, glowT, flameT, tex, colonnade, pitch: PITCH, yard: pics.dusk }); if (api.placeNames) road.names(...api.placeNames); api.dirty = 4; };
+      const hang = async () => { await buildHall(); prints.forEach(p => gl.initTexture(p.pic.material.map)); await gl.compileAsync(hall, cam); api.dirty = 4; }; let lost = null;
+      const jobs = [festive, ...fn("mehendi"), ...fn("haldi"), makeWay, ...fn("wedding"), ...fn("brunch"), hang, () => warmUp("wedding")];
+      await Promise.all([0, 1, 2].map(async () => { while (jobs.length) { const j = jobs.shift(); try { await j(); } catch (e) { if (j === hang) lost = e; else console.info("A picture did not load:", e?.message || e); } } })); if (lost) throw lost; },
     img: n => PHOTOS[n]
   };
   doorsTo(0); api.size(); return api;
