@@ -1,5 +1,6 @@
 /* The haveli. The courtyard is one photograph projected back onto the walls and floor it was taken of, so the camera can really move inside it. */
 import * as T from "three";
+import { makePetals, makeCurtain, makeBackdrop, makeRoad } from "./festive.js";
 T.ColorManagement.enabled = false;
 const F = 1173, W = 1720, H = 1290, HX = 860, HY = 770;             // the photo's own lens, worked out from its perspective lines
 const S = 2.4 / 795, GATE = 1;                                      // door picture: metres per pixel; the gate stands one metre behind the place the photo was taken from
@@ -78,8 +79,9 @@ export async function makeWorld(canvas, PHOTOS, STILL) {
   const stone = new T.MeshBasicMaterial({ map: door }), jambM = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }), edge = new T.MeshBasicMaterial({ color: 0x0c1722 });
   const frame = new T.Mesh(frameGeo(0, 1080), stone); gate.add(frame, new T.Mesh(jamb(.42), jambM)); gate.position.z = GATE;
   const PITCH = 1000 * S, night = new T.MeshBasicMaterial({ color: 0x100b08 }), slim = frameGeo(39, 1039);
-  const colonnade = (home, a, b, n) => { // the wall goes on as more arches, each deeper in the dark
-    for (const s of [-1, 1]) { const x0 = s < 0 ? a : b; for (let i = 1; i <= n; i++) { const o = new T.Mesh(slim, new T.MeshBasicMaterial({ map: door, color: new T.Color(.72, .62, .6).multiplyScalar([.66, .3, .12][i - 1]) })), k = new T.Mesh(new T.PlaneGeometry(PITCH, 6), night); o.position.set(x0 + s * i * PITCH, 0, -.006); k.position.set(x0 + s * i * PITCH, 1, -.3); home.add(o, k); } const e = new T.Mesh(new T.PlaneGeometry(30, 12), night); e.position.set(x0 + s * ((n + .5) * PITCH + 15), 1, -.006); home.add(e); } };
+  const ember = new T.MeshBasicMaterial({ color: 0x1c0f0a });
+  const colonnade = (home, a, b, n, lit = [.66, .3, .12], dark) => { // the wall goes on as more arches, each deeper in the dark
+    for (const s of [-1, 1]) { const x0 = s < 0 ? a : b; for (let i = 1; i <= n; i++) { const o = new T.Mesh(slim, new T.MeshBasicMaterial({ map: door, color: new T.Color(.72, .62, .6).multiplyScalar(lit[i - 1]) })), k = new T.Mesh(new T.PlaneGeometry(dark ? PITCH * .97 : PITCH, dark ? 5.1 : 6), dark ? ember : night); o.position.set(x0 + s * i * PITCH, 0, -.006); k.position.set(x0 + s * i * PITCH, dark ? 1.1 : 1, -.3); home.add(o, k); } const e = new T.Mesh(new T.PlaneGeometry(30, 12), night); e.visible = !dark; e.position.set(x0 + s * ((n + .5) * PITCH + 15), 1, -.006); home.add(e); } };
   colonnade(gate, 0, 0, 3);
   const leaves = [-1, 1].map(s => {
     const mid = 540, half = s < 0 ? [...pts.slice(0, 25), new T.Vector2(X(mid), Y(1764))] : [new T.Vector2(X(mid), Y(1764)), ...pts.slice(24)];
@@ -115,6 +117,7 @@ export async function makeWorld(canvas, PHOTOS, STILL) {
     cam.projectionMatrix.makePerspective((s.cx - hw) * n, (s.cx + hw) * n, (s.cy + s.b) * n, (s.cy - s.b) * n, n, 120); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
     gl.setViewport(a.x, view.h - a.y - a.h, a.w, a.h); gl.setScissor(a.x, view.h - a.y - a.h, a.w, a.h); gl.setScissorTest(true); gl.clear(); gl.render(scene, cam);
   }
+  const over = s => gl.render(s, cam);                            // draws on top of what is already in the same area
   const blend = (p, q, t) => Object.fromEntries(Object.keys(p).map(k => [k, mix(p[k], q[k], t)]));
   const asp = () => area.w / area.h;
   const shots = {
@@ -124,12 +127,20 @@ export async function makeWorld(canvas, PHOTOS, STILL) {
     lamps() { const b = Math.min(.225, .5 / asp()); return { x: 0, y: 0, z: 0, cx: 0, cy: -.435 + b, b }; }
   };
 
+  /* ---------- the garland curtain, the close-ups, the road ---------- */
+  let petals = null, shed = null, curtain = null, wallB = null, closeB = null, road = null; const touch = { on: 0, x: 0, y: 0, vx: 0 }, FOCUS = { mehendi: [0, -.14], haldi: [0, -.12], wedding: [-.16, -.12], brunch: [0, -.1] };
+  const near = { key: "mehendi", c: 0 };
+  async function festive() {
+    const [f, w] = await Promise.all([get("flowers"), get("wall")]); curtain = makeCurtain(f); shed = makePetals(f); petals = makePetals(f); wallB = makeBackdrop(ARCH); wallB.u.whole.value = 1; wallB.u.map.value = w; wallB.u.pic.value.set(1400, 832); wallB.u.at.value.set(.78, .6); closeB = makeBackdrop(ARCH); closeB.u.pic.value.set(1080, 1120); api.dirty = 4;
+  }
+
   /* ---------- state ---------- */
   const st = { p: 0, drag: null, knock: -1, walk: 0, stage: "door", pan: 0, panTo: 0, now: "dusk", next: "dusk", x: null, guests: 2 };
+  let want = "dusk";
   async function setTime(n, quick) {
-    if (st.next === n && !(quick && u.m.value < 1 && st.now !== n)) return; await Promise.all([get(n), get("sky-" + n)]);
+    if (want === n && !(quick && u.m.value < 1 && st.now !== n)) return; want = n; const sk = "sky-" + n.replace("crowd-", ""); await Promise.all([get(n), get(sk)]); if (want !== n) return;
     if (u.m.value > .5) { u.A.value = u.B.value; u.sA.value = u.sB.value; st.now = st.next; }
-    st.next = n; u.B.value = pics[n]; u.sB.value = pics["sky-" + n]; u.m.value = quick || STILL ? 1 : 0; api.dirty = 4;
+    st.next = n; u.B.value = pics[n]; u.sB.value = pics[sk]; u.m.value = quick || STILL ? 1 : 0; api.dirty = 4;
   }
   const doorsTo = p => { const e = ease(clamp(p)); leaves.forEach(l => { l.rotation.y = -l.userData.s * e * 1.62; }); };
   function lamps(now, dt) { let busy = false; for (const l of lampList) { if (Math.abs(l.on - l.to) > .004) { l.on += (l.to - l.on) * (STILL ? 1 : 1 - Math.exp(-dt / 170)); busy = true; } else l.on = l.to;
@@ -139,17 +150,25 @@ export async function makeWorld(canvas, PHOTOS, STILL) {
     dirty: 4, st, view, setTime, names, shots,
     size() { view.w = canvas.clientWidth; view.h = canvas.clientHeight; const d = Math.min(devicePixelRatio || 1, view.w < 900 ? 2 : 1.75); gl.setPixelRatio(d); gl.setSize(view.w, view.h, false); api.dirty = 4; },
     knock(now) { st.knock = now; },
+    touch, throwAt(mood, x, y, w) { if (STILL || !petals) return; petals.burst(mood, x, y, w); api.dirty = 4; },
+    places(list, hindi) { api.placeNames = [list, hindi]; road?.names(list, hindi); },
     guests(n) { guest.forEach((l, i) => l.to = i < n ? 1 : 0); api.dirty = 40; },
     hit(x, y) { // which photograph is under the finger
       const r = new T.Raycaster(); r.ray.origin.setFromMatrixPosition(cam.matrixWorld); r.ray.direction.set(x / view.w * 2 - 1, 1 - y / view.h * 2, .5).unproject(cam).sub(r.ray.origin).normalize(); return r.intersectObjects(prints.map(p => p.pic))[0]?.object.userData.i;
     },
     /* f: { stage, t 0..1 through it, area, i } */
     draw(f, now, dt) {
-      Object.assign(area, f.area || { x: 0, y: 0, w: view.w, h: view.h }); let busy = false;
+      Object.assign(area, { x: 0, y: f.shift || 0, w: view.w, h: innerHeight }, f.area); if (f.stage === "door") area.h = view.h; let busy = false;
       if (u.m.value < 1 && st.next !== st.now) { u.m.value = Math.min(1, u.m.value + dt / 950); busy = true; }
       else if (u.m.value >= 1 && st.now !== st.next) { u.A.value = u.B.value; u.sA.value = u.sB.value; u.m.value = 0; st.now = st.next; }
+      const a0 = area, blank = c => { gl.setClearColor(c); gl.setViewport(a0.x, view.h - a0.y - a0.h, a0.w, a0.h); gl.setScissor(a0.x, view.h - a0.y - a0.h, a0.w, a0.h); gl.setScissorTest(true); gl.clear(); gl.setClearColor(0x16110d); };
+      if (f.stage === "invite") {
+        blank(0xe6d6bb); if (!curtain) return true; touch.on = Math.max(0, touch.on - dt); wallB.u.area.value.set(a0.w, a0.h); wallB.u.zoom.value = STILL ? 1 : 1.12 - .1 * f.t; over(wallB.scene);
+        curtain.step(a0.w, a0.h, f.open, now, dt, touch, STILL, (x, y, c) => shed.drop(x, y, c)); curtain.sheet.uniforms.shade.value = 1; over(curtain.sheet.scene); curtain.sheet.uniforms.shade.value = 0; over(curtain.sheet.scene); shed.step(null, a0.w, a0.h, dt); over(shed.sheet.scene); touch.vx *= .8; return !STILL;
+      }
+      if (f.stage === "travel") { blank(0x0b0e1f); if (!road) return true; road.step(f.t, now, dt, STILL, asp()); shoot(road.scene, road.pose(road.at, asp(), STILL)); return !STILL; }
       if (f.stage === "photos") {
-        if (!prints.length) return true; const n = prints.length - 1, raw = clamp(f.t) * n, i = Math.min(n - 1, Math.floor(raw)), fr = raw - i, goal = (STILL ? Math.round(raw) : i + mix(fr, ease(ease(fr)), .8)) * PITCH, old = st.x ?? goal; st.x = STILL ? goal : old + (goal - old) * (1 - Math.exp(-dt / 90)); const v = (st.x - old) / Math.max(dt, 1) * 1000;
+        if (!prints.length) { blank(0x16110d); return true; } const n = prints.length - 1, raw = clamp(f.t) * n, i = Math.min(n - 1, Math.floor(raw)), fr = raw - i, goal = (STILL ? Math.round(raw) : i + mix(fr, ease(ease(fr)), .8)) * PITCH, old = st.x ?? goal; st.x = STILL ? goal : old + (goal - old) * (1 - Math.exp(-dt / 90)); const v = (st.x - old) / Math.max(dt, 1) * 1000;
         for (const p of prints) { p.v += (-p.a * 38 - p.v * 2.6 - clamp(v, -6, 6) * 1.1) * Math.min(dt, 32) / 1000; p.a += p.v * Math.min(dt, 32) / 1000; if (STILL) p.a = 0; p.hang.rotation.z = p.a * .3; p.hang.rotation.y = p.a * .42; if (Math.abs(p.a) + Math.abs(p.v) > .004) busy = true; }
         if (Math.abs(goal - st.x) > .002) busy = true; const o = shots.out(), z = 4.5, q = z / 5; shoot(hall, { ...o, x: st.x, z, b: o.b / q, cy: o.cy / q }); return busy;
       }
@@ -160,12 +179,20 @@ export async function makeWorld(canvas, PHOTOS, STILL) {
         const w = ease(st.walk), a = shots.out(), b = shots.roofs(); s = blend(a, b, w); if (st.walk > 0 && st.walk < 1) { const dip = Math.sin(Math.PI * w); s.b *= 1 - .22 * dip; s.y += .03 * Math.sin(w * 18) * dip; } u.back.value = clamp((s.z - .1) / 1.4); doorsTo(st.p); stand(ease(clamp((st.walk - .62) / .38)), b);
         const kn = (now - st.knock) / 1000; hoop.rotation.x = -.06; if (st.knock > 0 && kn < .9) { hoop.rotation.x = -.06 - .75 * Math.abs(Math.sin(kn * Math.PI / .42)) * (kn < .84 ? 1 : 0); busy = true; } busy = busy || st.walk < 1;
       } else if (f.stage === "names") { const b = shots.roofs(), t = STILL ? 0 : f.t; u.back.value = 0; s = { ...b, z: -2.6 * ease(t), cy: b.cy - .3 * ease(t) }; s.cy = Math.max(s.cy, -.43 + s.b); stand(1 - ease(clamp((t - .28) / .6)), b); busy = busy || false; }
-      else if (f.stage === "funcs") { st.pan += (st.panTo - st.pan) * (STILL ? 1 : 1 - Math.exp(-dt / 90)); if (Math.abs(st.pan - st.panTo) > .001) busy = true; u.back.value = 0; s = shots.room(st.pan, STILL ? 0 : f.t); }
+      else if (f.stage === "funcs") { st.pan += (st.panTo - st.pan) * (STILL ? 1 : 1 - Math.exp(-dt / 90)); if (Math.abs(st.pan - st.panTo) > .001) busy = true; u.back.value = 0; s = shots.room(st.pan, 0); const z = STILL ? .5 : ease(clamp(f.sub / .5)), [ax, ay] = FOCUS[f.key]; s.b *= 1 - .36 * z; const lim = Math.max(0, .725 - s.b * asp()); s.cx = clamp(mix(s.cx, ax + st.pan * .3, z), -lim, lim); s.cy = clamp(mix(s.cy, ay, z), Math.min(-.44 + s.b, .3), .65 - s.b); s.z = STILL ? 0 : -.5 * z; }
       else if (f.stage === "reply") { u.back.value = 0; s = shots.lamps(); busy = !STILL; }
       else { const w = ease(STILL ? 1 : clamp(f.t / .82)), a = shots.room(0, 0), b = shots.out(); a.b = Math.min(.48, .5 / asp()); a.cy = a.b - .3; s = blend(a, b, w); s.b *= 1 - .16 * Math.sin(Math.PI * w); u.back.value = clamp((s.z - .1) / 1.4); doorsTo(1); guestG.visible = true; busy = !STILL; }
-      if (lamps(now, dt)) busy = true; shoot(yard, s); return busy;
+      if (lamps(now, dt)) busy = true; shoot(yard, s);
+      if (f.stage === "funcs" && closeB) { // the close-up opens through the door's arch, then the petals fall over both
+        if (near.key !== f.key) { if (STILL || near.c < .02) { near.key = f.key; near.c = 0; } else near.c = Math.max(0, near.c - dt / 260); }
+        else { const to = STILL ? (f.sub > .55 ? 1 : 0) : f.near; near.c += (to - near.c) * (STILL ? 1 : 1 - Math.exp(-dt / 110)); if (Math.abs(near.c - to) < .002) near.c = to; }
+        if (near.c > .002 && pics["close-" + near.key]) { const q = closeB.u, wide = asp() > 1; q.map.value = pics["close-" + near.key]; q.area.value.set(area.w, area.h); q.grow.value = near.c * near.c * (3.4 + Math.max(0, asp() - .7) * 3.4); q.whole.value = near.c > .995 ? 1 : 0; q.zoom.value = STILL ? 1 : 1.14 - .12 * clamp((f.sub - .5) * 2); q.at.value.set(.5 + st.pan * .22 + (near.key === "wedding" ? .08 : 0), wide ? .44 : .46); over(closeB.scene); }
+        if (!STILL) { petals.step(f.key, area.w, area.h, dt); over(petals.sheet.scene); busy = true; }
+      }
+      return busy;
     },
-    async rest() { const wait = () => new Promise(r => setTimeout(r, 60)); for (const n of ["wedding", "mehendi", "haldi", "brunch"]) { gl.initTexture(await get(n)); gl.initTexture(await get("sky-" + n)); await wait(); } await buildHall(); prints.forEach(p => gl.initTexture(p.pic.material.map)); await gl.compileAsync(hall, cam); api.dirty = 4; },
+    async rest() { const wait = () => new Promise(r => setTimeout(r, 60)); await festive(); for (const n of ["mehendi", "haldi", "wedding", "brunch"]) for (const k of ["crowd-" + n, "close-" + n, "sky-" + n]) { gl.initTexture(await get(k)); await wait(); }
+      const cloth = await get("cloth"); road = makeRoad({ cloth, door, frameGeo: slim, jambGeo: jamb(.42), jambM, bowl, clay, glowT, flameT, tex, colonnade, pitch: PITCH, yard: pics.dusk }); if (api.placeNames) road.names(...api.placeNames); await get("wedding"); await buildHall(); prints.forEach(p => gl.initTexture(p.pic.material.map)); await gl.compileAsync(hall, cam); api.dirty = 4; },
     img: n => PHOTOS[n]
   };
   doorsTo(0); api.size(); return api;

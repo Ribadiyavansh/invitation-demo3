@@ -1,6 +1,6 @@
 // node get-fonts.js  → downloads the web fonts once into src/fonts.css (open licence, OFL)
 const fs = require("fs"), path = require("path");
-const url = "https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Spectral:ital,wght@0,400;0,500;1,400&family=Tiro+Devanagari+Hindi&display=swap";
+const url = "https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@14,500&family=Spectral:ital,wght@0,400;0,500;1,400&family=Tiro+Devanagari+Hindi&display=swap";
 (async () => {
   const css = await (await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130 Safari/537.36" } })).text();
   let out = "";

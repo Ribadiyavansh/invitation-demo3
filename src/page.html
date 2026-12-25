@@ -60,18 +60,22 @@ button{cursor:pointer;background:none;border:0;-webkit-tap-highlight-color:trans
 #names .dates span{display:block}
 #names .dates{transition:opacity .9s}.locked #names .dates{opacity:0}
 
-#invite{background:var(--chuna);color:var(--ink);display:grid;align-content:center;gap:clamp(3rem,8vh,5.5rem)}
-#invite .lead{font:500 clamp(1.8rem,6.6vw,3.6rem)/1.2 var(--show);max-width:19em;letter-spacing:-.01em}
-[lang=hi] #invite .lead{line-height:1.45;font-size:clamp(1.55rem,5.6vw,3rem)}
-#invite .two{display:grid;gap:1.8rem}
-#invite b{display:block;font:500 1.7rem/1.25 var(--show);color:var(--sindoor)}
-#invite .more{max-width:32em}
+#invite{height:270vh;height:270svh;color:var(--ink)}
+#invite .pin{user-select:none;-webkit-user-select:none;display:grid;place-items:center;text-align:center;padding:13svh clamp(30px,11vw,190px) 5svh}
+#invite .beat{grid-area:1/1;display:grid;justify-items:center;opacity:0;visibility:hidden;transform:translateY(18px);transition:opacity .45s,transform .7s var(--ease),visibility 0s .45s}
+#invite.one:not(.two) .b1,#invite.two .b2{opacity:1;visibility:visible;transform:none;transition:opacity .6s .12s,transform .8s .12s var(--ease),visibility 0s}
+#invite .lead{font:500 clamp(1.75rem,min(7.4vw,4.6svh),4rem)/1.18 var(--show);max-width:15em;letter-spacing:-.005em;text-wrap:balance}
+[lang=hi] #invite .lead{line-height:1.45;font-size:clamp(1.45rem,min(6vw,3.8svh),3rem)}
+#invite .more{max-width:27em;margin-top:1.4rem}
+#invite b{display:block;font:500 clamp(3.6rem,min(19vw,12svh),8.6rem)/1.24 var(--show);color:var(--sindoor)}
+[lang=hi] #invite b{line-height:1.3;font-size:clamp(3rem,min(15vw,9svh),7rem)}
+#invite .b2 p+p{margin-top:clamp(1rem,3.5svh,2.6rem)}
 
-#funcs{height:400vh;height:400svh}
+#funcs{height:660vh;height:660svh}
 #funcs .look{position:absolute;inset:0 0 auto;height:61%;touch-action:pan-y;cursor:grab}
 #funcs .look:active{cursor:grabbing}
-#funcs .hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);padding:.3rem .95rem;border-radius:3px;background:rgb(22 17 13/.76);font-size:1rem;white-space:nowrap;transition:opacity .4s;pointer-events:none}
-#funcs .hint.off{opacity:0}
+#funcs .hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);min-height:46px;padding:0 1.1rem;border-radius:3px;background:rgb(22 17 13/.8);color:var(--chuna);font-size:1.0625rem;white-space:nowrap;transition:opacity .4s}
+#funcs .hint.off:not(:focus-visible){opacity:0;pointer-events:none}
 #funcs .panel{position:absolute;inset:61% 0 0;background:var(--night);padding:0 0 max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column}
 .tabs{display:grid;grid-template-columns:.82fr 1.15fr 1.05fr .82fr;border-bottom:1px solid rgb(243 234 217/.2)}
 .tabs button{min-height:58px;padding:.3rem .35rem;font-size:1rem;line-height:1.15;color:#d5c7ae;box-shadow:inset 0 0 0 var(--haldi);transition:box-shadow .25s,color .25s}
@@ -82,12 +86,15 @@ button{cursor:pointer;background:none;border:0;-webkit-tap-highlight-color:trans
 .info .when{color:var(--brass);font-weight:500}
 .info .wear{margin-top:auto}
 
-#travel{background:#e7dac1;color:var(--ink)}
-#travel h2{margin-bottom:clamp(2.2rem,6vh,4rem)}
-#travel dl{display:grid;gap:1.9rem}
-#travel dt{font:500 1.55rem/1.25 var(--show);color:var(--indigo);margin-bottom:.3rem}
-#travel dd{margin:0;max-width:34em}
-#travel .btn{margin-top:2.6rem;background:var(--indigo);color:#fff}
+#travel{height:480vh;height:480svh}
+#travel .words{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:max(74px,env(safe-area-inset-top)) var(--pad) max(24px,env(safe-area-inset-bottom));background:linear-gradient(rgb(11 14 31/.74),transparent 24%,transparent 56%,rgb(11 14 31/.92) 74%)}
+#travel h2{font-size:clamp(2.3rem,10vw,5.2rem)}
+#travel dl{display:grid;align-items:end}
+#travel dl>div{grid-area:1/1;opacity:0;transform:translateY(12px);transition:opacity .3s,transform .5s var(--ease)}
+#travel dl>div.on{opacity:1;transform:none;transition:opacity .5s .15s,transform .6s .15s var(--ease)}
+#travel dt{font:500 clamp(1.8rem,7.4vw,2.9rem)/1.2 var(--show);color:#ffd591;margin-bottom:.35rem}
+#travel dd{margin:0;max-width:27em}
+#travel .btn{margin-top:1.3rem}
 
 #photos{height:500vh;height:500svh}
 #photos .pin{touch-action:pan-y;cursor:grab}
@@ -104,7 +111,7 @@ button{cursor:pointer;background:none;border:0;-webkit-tap-highlight-color:trans
 .month .h{aspect-ratio:auto;padding-bottom:.4rem;color:#aab1cd}
 .month .on{color:var(--indigo);background:var(--haldi);font:500 1.7rem/1 var(--show)}
 .month .on.a{border-radius:50% 0 0 50%}.month .on.z{border-radius:0 50% 50% 0}
-#count{display:flex;gap:1.6rem;font-size:1.125rem;flex-wrap:wrap}
+#count{display:flex;gap:clamp(1.6rem,3vw,3rem);font-size:1.125rem;flex-wrap:wrap}
 #count b{display:block;font:500 clamp(2.6rem,12vw,5rem)/1 var(--show);font-variant-numeric:lining-nums tabular-nums}
 #date .btn{justify-self:start}
 
@@ -147,15 +154,14 @@ dialog p{margin:.8rem 0}
  #door>*,#who[hidden]+p{max-width:calc(min(46vw,50vw - 29vh) - clamp(48px,6vw,110px))}
  #door p{margin:0}#door .btn,#skip{align-self:flex-start}#skip{padding:0}
  #door{padding-left:clamp(48px,6vw,110px)}
- #invite{grid-template-columns:1.5fr 1fr;align-items:end;column-gap:7vw}
- #invite .more{grid-column:1}#invite .two{grid-row:1/3;grid-column:2;gap:2.6rem}
  #funcs .look{inset:0 0 0 38%;height:100%}
  #funcs .panel{inset:0 62% 0 0;justify-content:center;padding:0 0 0 0}
  .tabs{order:2;display:flex;flex-direction:column;border:0;margin:2.6rem var(--pad) 0;max-width:300px}
  .tabs button{text-align:left;min-height:50px;padding:0 1rem;border-top:1px solid rgb(243 234 217/.18);font-size:1.0625rem}
  .tabs button[aria-selected=true]{box-shadow:inset 3px 0 0 var(--haldi)}
  .info{flex:none;min-height:19rem;padding-block:0}.info .wear{margin-top:.6rem}
- #travel dl{grid-template-columns:1fr 1fr;gap:3rem 7vw}
+ #invite .lead{font-size:min(4.6vw,7.4svh)}[lang=hi] #invite .lead{font-size:min(3.8vw,6svh)}#invite :is(.more,.b2 span){font-size:1.25rem}
+ #travel .words{padding:clamp(84px,13svh,130px) var(--pad) clamp(48px,9svh,90px);background:linear-gradient(90deg,rgb(11 14 31/.86),rgb(11 14 31/.5) 34%,transparent 58%)}#travel h2{max-width:6.5em}#travel dl{max-width:25rem}
  #photos .cap{padding-top:12vh}
  #date{grid-template-columns:1fr 1fr;column-gap:8vw;align-items:start}
  #date h2,#date .rest{grid-column:1}#date .month{grid-column:2;grid-row:1/3}
@@ -173,7 +179,9 @@ dialog p{margin:.8rem 0}
 .flat :is(#door,#names .pin,#funcs .look,#reply .strip,#end .pin){background-size:cover;background-position:center}
 .flat :is(#names .pin,#end .pin,#door)::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgb(16 11 8/.62),rgb(16 11 8/.2) 55%)}.flat :is(#names .pin,#end .pin){isolation:isolate}
 @media(min-width:900px){.flat :is(#end .pin,#door)::before{background:linear-gradient(90deg,rgb(16 11 8/.94) 34%,transparent 80%)}}
-.flat :is(#names,#end,#photos){height:auto}
+.flat :is(#names,#end,#photos,#invite,#travel){height:auto}
+.flat #invite{background:var(--chuna)}.flat #invite .pin{height:auto;position:static;gap:3rem;padding-block:14vh}.flat #invite .beat{grid-area:auto;opacity:1!important;visibility:visible!important;transform:none!important}
+.flat #travel .pin{height:auto;position:static}.flat #travel .words{position:static;background:var(--indigo);gap:2.4rem}.flat #travel dl{gap:1.8rem}.flat #travel dl>div{grid-area:auto;opacity:1;transform:none}
 .flat #photos .pin{position:static;height:auto;padding:0 var(--pad) 3rem;background:var(--night)}
 .flat #photos h2{position:static;padding-inline:0}.flat #photos .cap{display:none}
 .flat .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.flat .grid img{width:100%;display:block}
@@ -196,25 +204,24 @@ dialog p{margin:.8rem 0}
     <p class="dates"><span data-k="dates">19 to 21 November 2027</span><span data-k="city">Jaipur</span></p>
   </div></section>
 
-  <section id="invite" class="solid">
-    <p class="lead" data-k="inviteLead"></p>
-    <div class="two"><p><b data-k="groom"></b><span data-k="groomOf"></span></p><p><b data-k="bride"></b><span data-k="brideOf"></span></p></div>
-    <p class="more" data-k="inviteMore"></p>
-  </section>
+  <section id="invite" class="stage"><div class="pin">
+    <div class="beat b1"><p class="lead" data-k="inviteLead"></p><p class="more" data-k="inviteMore"></p></div>
+    <div class="beat b2"><p><b data-k="groom"></b><span data-k="groomOf"></span></p><p><b data-k="bride"></b><span data-k="brideOf"></span></p></div>
+  </div></section>
 
   <section id="funcs" class="stage" aria-labelledby="fh"><div class="pin">
     <h2 class="vh" id="fh" data-k="funcsTitle"></h2>
-    <div class="look"><p class="hint" data-k="drag"></p></div>
+    <div class="look"><button class="hint" type="button"></button></div>
     <div class="panel">
       <div class="tabs" role="tablist" aria-labelledby="fh"></div>
       <div class="info" id="info" role="tabpanel" tabindex="0"><h3></h3><p class="when"></p><p class="what"></p><p class="wear"></p></div>
     </div>
   </div></section>
 
-  <section id="travel" class="solid">
-    <h2 data-k="travelTitle"></h2><dl></dl>
-    <a class="btn" id="map" target="_blank" rel="noopener" data-k="map"></a>
-  </section>
+  <section id="travel" class="stage"><div class="pin"><div class="words">
+    <h2 data-k="travelTitle"></h2>
+    <div><dl></dl><a class="btn" id="map" target="_blank" rel="noopener" data-k="map"></a></div>
+  </div></div></section>
 
   <section id="photos" class="stage"><div class="pin">
     <h2 data-k="photosTitle"></h2>

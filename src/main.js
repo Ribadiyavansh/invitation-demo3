@@ -18,12 +18,12 @@ function words() {
   $("#h1").textContent = CONFIG.names[lang].join(lang === "hi" ? " और " : " & "); $("#who").hidden = !guestName; $("#who").textContent = fill(t.forGuest, { name: guestName });
   $("#travel dl").replaceChildren(...t.travel.map(([a, b]) => { const d = document.createElement("div"), x = document.createElement("dt"), y = document.createElement("dd"); x.textContent = a; y.textContent = b; d.append(x, y); return d; }));
   $$(".tabs button").forEach((b, i) => b.textContent = t.funcs[i].tab); $$(".days span").forEach((s, i) => s.textContent = t.dayNames[i]);
-  calendar(); tick(); showFn(fn, true); showPhoto(photo); $("#err").textContent = ""; if (world) { world.names(CONFIG.names[lang], lang === "hi"); world.dirty = 4; }
+  $(".hint").textContent = t.funcs[fn].tap; calendar(); tick(); showFn(fn, true); showPhoto(photo); $("#err").textContent = ""; if (world) { world.names(CONFIG.names[lang], lang === "hi"); world.places(t.places, lang === "hi"); world.dirty = 4; }
   $$(".bigname").forEach(b => b.textContent = $("#h1").textContent);
 }
 $("#lang").onclick = () => { lang = lang === "en" ? "hi" : "en"; words(); };
-function showFn(i, force) { if (i === fn && !force) return; fn = i; const f = t.funcs[i]; $("#info h3").textContent = f.name; $("#info .when").textContent = f.when; $("#info .what").textContent = f.what; $("#info .wear").textContent = `${t.wearLabel}: ${f.wear}`; $("#info").setAttribute("aria-labelledby", "tab" + i);
-  $$(".tabs button").forEach((b, j) => { b.setAttribute("aria-selected", j === i); b.tabIndex = j === i ? 0 : -1; }); if (root.classList.contains("flat")) $("#funcs .look").style.backgroundImage = `url(${PHOTOS[f.key]})`; }
+function showFn(i, force) { if (i === fn && !force) return; fn = i; const f = t.funcs[i]; $(".hint").textContent = f.tap; $(".hint").classList.remove("off"); $("#info h3").textContent = f.name; $("#info .when").textContent = f.when; $("#info .what").textContent = f.what; $("#info .wear").textContent = `${t.wearLabel}: ${f.wear}`; $("#info").setAttribute("aria-labelledby", "tab" + i);
+  $$(".tabs button").forEach((b, j) => { b.setAttribute("aria-selected", j === i); b.tabIndex = j === i ? 0 : -1; }); if (root.classList.contains("flat")) $("#funcs .look").style.backgroundImage = `url(${PHOTOS["close-" + f.key]})`; }
 function showPhoto(i) { photo = i; $("#cap").textContent = t.photos[i]; }
 function calendar() { const [y, m] = CONFIG.month, first = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7, n = new Date(Date.UTC(y, m, 0)).getUTCDate(), d = CONFIG.days, cell = (x, c) => Object.assign(document.createElement("span"), { textContent: x, className: c });
   $("#cal").replaceChildren(...t.dow.map(x => cell(x, "h")), ...Array.from({ length: first }, () => cell("", "")), ...Array.from({ length: n }, (_, i) => cell(i + 1, d.includes(i + 1) ? "on" + (i + 1 === d[0] ? " a" : "") + (i + 1 === d.at(-1) ? " z" : "") : ""))); }
@@ -51,7 +51,7 @@ $("#big").onclick = () => enlarge(photo); box.querySelector("button").onclick = 
 /* ---------- the door ---------- */
 const doorEl = $("#door"); let going = 0, grab = null;            // going: 1 opening, -1 falling shut
 function shut() { open = false; root.classList.add("locked"); $("#main").inert = true; doorEl.classList.remove("off"); doorEl.inert = false; $("#open").focus({ preventScroll: true }); if (world) world.dirty = 4; }
-function enter(focus) { open = true; going = 0; root.classList.remove("locked"); $("#main").inert = false; doorEl.classList.add("off"); doorEl.inert = true; if (world) { world.st.p = world.st.walk = 1; world.dirty = 4; } if (focus) { $("#invite").scrollIntoView(); } }
+function enter(focus) { open = true; going = 0; root.classList.remove("locked"); $("#main").inert = false; doorEl.classList.add("off"); doorEl.inert = true; if (world) { world.st.p = world.st.walk = 1; world.dirty = 4; } if (focus) { const e = $("#invite"); scrollTo(0, e.offsetTop + (e.offsetHeight - innerHeight) * .5); } }
 function push(knock) { if (open || going > 0 || $("#open").disabled) return; if (!world || STILL) return enter(); if (knock) world.knock(performance.now()); going = 1; world.st.wait = knock ? 780 : 0; doorEl.classList.add("off"); }
 $("#open").onclick = e => { e.stopPropagation(); push(true); };
 $("#skip").onclick = e => { e.stopPropagation(); enter(true); };
@@ -61,42 +61,56 @@ const drop = e => { if (!grab || e.pointerId !== grab.id) return; const g = grab
 doorEl.addEventListener("pointerup", drop); doorEl.addEventListener("pointercancel", e => { if (grab && e.pointerId === grab.id) { grab = null; going = -1; } });
 
 /* ---------- walking ---------- */
-const stages = ["names", "funcs", "photos", "reply", "end"].map(n => ({ n, el: $("#" + n) }));
-const goTo = i => { const e = $("#funcs"), r = e.offsetHeight - innerHeight; scrollTo({ top: e.offsetTop + r * (i + .5) / 4, behavior: "auto" }); if (root.classList.contains("flat")) showFn(i); };
+const stages = ["names", "invite", "funcs", "travel", "photos", "reply", "end"].map(n => ({ n, el: $("#" + n) }));
+const goTo = i => { const e = $("#funcs"), r = e.offsetHeight - innerHeight; scrollTo({ top: e.offsetTop + r * (i + .34) / 4, behavior: "auto" }); if (root.classList.contains("flat")) showFn(i); };
 const look = $("#funcs .look"); let pan = null;
-look.addEventListener("pointerdown", e => { if (!world) return; pan = { x: e.clientX, p: world.st.panTo, id: e.pointerId }; look.setPointerCapture(e.pointerId); });
-look.addEventListener("pointermove", e => { if (!pan || e.pointerId !== pan.id) return; const d = e.clientX - pan.x; if (Math.abs(d) > 8) $(".hint").classList.add("off"); world.st.panTo = clamp(pan.p - d / look.clientWidth * 1.9, -1, 1); world.dirty = 4; });
-for (const n of ["pointerup", "pointercancel"]) look.addEventListener(n, () => { pan = null; });
+look.addEventListener("pointerdown", e => { if (!world) return; if (e.target.closest("button")) return; pan = { x: e.clientX, y: e.clientY, p: world.st.panTo, id: e.pointerId, far: 0 }; look.setPointerCapture(e.pointerId); });
+look.addEventListener("pointermove", e => { if (!pan || e.pointerId !== pan.id) return; const d = e.clientX - pan.x; pan.far = Math.max(pan.far, Math.abs(d), Math.abs(e.clientY - pan.y)); world.st.panTo = clamp(pan.p - d / look.clientWidth * 1.9, -1, 1); world.dirty = 4; });
+const toss = (x, y) => { const b = look.getBoundingClientRect(); world?.throwAt(CONFIG.text.en.funcs[fn].key, x - b.left, y - b.top, b.width); $(".hint").classList.add("off"); };
+look.addEventListener("pointerup", e => { if (pan && e.pointerId === pan.id && pan.far < 9) toss(e.clientX, e.clientY); pan = null; }); look.addEventListener("pointercancel", () => { pan = null; });
+$(".hint").onclick = () => { const b = look.getBoundingClientRect(); toss(b.left + b.width / 2, b.top + b.height * .6); };
+let mx = null; const brush = (x, y, dx) => { if (!world) return; const w = world.touch, r = $("#invite").getBoundingClientRect(), s = r.top > 0 ? r.top : r.bottom < innerHeight ? r.bottom - innerHeight : 0; w.x = x; w.y = y - s; w.vx = dx; w.on = 160; };
+addEventListener("pointermove", e => { if (mx !== null && open) brush(e.clientX, e.clientY, e.clientX - mx); mx = e.clientX; }, { passive: true });
+addEventListener("touchmove", e => { const p = e.touches[0]; if (mx !== null && open) brush(p.clientX, p.clientY, p.clientX - mx); mx = p.clientX; }, { passive: true }); addEventListener("touchend", () => { mx = null; }, { passive: true });
 const wall = $("#photos .pin"); let sw = null;
 wall.addEventListener("pointerdown", e => { if (!world || e.target.closest("button")) return; sw = { x: e.clientX, y: scrollY, id: e.pointerId, far: 0 }; });
 addEventListener("pointermove", e => { if (!sw || e.pointerId !== sw.id) return; const d = sw.x - e.clientX; sw.far = Math.max(sw.far, Math.abs(d)); if (sw.far > 8) scrollTo(0, sw.y + d * ($("#photos").offsetHeight - innerHeight) / 5 / Math.min(innerWidth * .8, 520)); });
 addEventListener("pointerup", e => { if (!sw || e.pointerId !== sw.id) return; const s = sw; sw = null; if (s.far < 8 && Math.abs(scrollY - s.y) < 6 && !box.open) { const i = world.hit(e.clientX, e.clientY); if (i !== undefined) enlarge(i); } }); addEventListener("pointercancel", () => { sw = null; });
 
-let last = 0, sy = -1, key = "", slow = 0;
-function where() { // which 3D place is on screen, and how far through it the guest has walked
-  if (!open) return { stage: "door", t: 0 }; const vh = innerHeight; let best = null;
-  for (const s of stages) { const r = s.el.getBoundingClientRect(); if (r.bottom <= 0 || r.top >= vh) continue; const seen = Math.min(r.bottom, vh) - Math.max(r.top, 0); if (!best || seen > best.seen) best = { stage: s.n, r, seen }; }
-  if (!best) return null; const r = best.r; best.t = clamp(-r.top / Math.max(1, r.height - vh));
-  if (best.stage === "funcs") { const b = look.getBoundingClientRect(); best.area = { x: b.left, y: 0, w: b.width, h: Math.ceil(b.height) + 1 }; best.shift = r.top > 0 ? r.top : r.bottom < vh ? r.bottom - vh : 0; best.area.y = best.shift; }
-  if (best.stage === "reply") { const b = $("#reply .strip").getBoundingClientRect(); best.area = { x: b.left, y: b.top, w: b.width, h: b.height + 1 }; }
-  return best;
+let last = 0, sy = -1, seenBefore = new Set(), slow = 0; const smooth = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
+function where() { // the 3D places on screen (two while one slides into the next), and how far through each the guest has walked
+  if (!open) return [{ stage: "door", t: 0 }]; const vh = innerHeight, list = [];
+  for (const s of stages) { const r = s.el.getBoundingClientRect(); if (r.bottom <= 0 || r.top >= vh) continue; const f = { stage: s.n, r, t: clamp(-r.top / Math.max(1, r.height - vh)), shift: r.top > 0 ? r.top : r.bottom < vh ? r.bottom - vh : 0 };
+    if (s.n === "funcs") { const b = look.getBoundingClientRect(); f.area = { x: b.left, y: f.shift, w: b.width, h: Math.ceil(b.height) + 1 }; }
+    if (s.n === "reply") { const b = $("#reply .strip").getBoundingClientRect(); f.area = { x: b.left, y: b.top, w: b.width, h: b.height + 1 }; }
+    list.push(f); }
+  return list;
 }
+const beats = (n, f) => { // which words are showing in the two scrolling scenes
+  if (n === "invite") { const a = STILL ? .5 : f.t; $("#invite").classList.toggle("one", a > .2 && a < .66); $("#invite").classList.toggle("two", a >= .66); }
+  if (n === "travel") { const i = Math.min(4, Math.floor(f.t * 5)); $$("#travel dl>div").forEach((d, j) => d.classList.toggle("on", j === Math.max(0, i - 1))); }
+};
 function frame(now) {
-  requestAnimationFrame(frame); const dt = Math.min(now - last, 60); last = now; if (document.hidden || !world) return; const st = world.st;
+  requestAnimationFrame(frame); const dt = Math.min(now - last, 60); if (document.hidden || !world) { last = now; return; } const st = world.st;
   if (going > 0) { world.dirty = 4; if (st.wait > 0) st.wait -= dt; else if (st.p < 1) st.p = Math.min(1, st.p + dt / 1500); if (st.p > .42) st.walk = Math.min(1, st.walk + dt / 3300); if (st.walk >= 1) enter(); }
   else if (going < 0) { st.p = Math.max(0, st.p - dt / 500); world.dirty = 4; if (!st.p) going = 0; }
   if (scrollY !== sy) { sy = scrollY; world.dirty = 4; }
-  const f = where(); if (!f) return;
-  if (f.stage !== key) { key = f.stage; world.dirty = 4; const want = { door: "dusk", names: "dusk", reply: "wedding", end: "wedding" }[key]; if (want) world.setTime(want, true); if (key === "funcs") world.setTime(CONFIG.text.en.funcs[fn].key, true); }
-  if (f.stage === "funcs") { const i = clamp(Math.floor(f.t * 4), 0, 3); if (i !== fn) showFn(i); world.setTime(CONFIG.text.en.funcs[fn].key); }
-  if (f.stage === "photos") { const i = Math.round(f.t * 5); if (i !== photo) showPhoto(i); }
-  if (f.stage === "end") $("#end .last").classList.toggle("on", STILL || f.t > .72);
-  const flames = !STILL && (f.stage === "door" || f.stage === "reply" || f.stage === "end"); slow = (slow + 1) % 2;
-  if (world.dirty <= 0 && !(flames && slow)) return; world.dirty--; if (world.draw(f, now, dt)) world.dirty = Math.max(world.dirty, 2);
+  const list = where(), seen = new Set(list.map(f => f.stage)), cur = going ? 0 : (slow = (slow + 1) % 2);
+  if (cur && world.dirty < 3 && list.every(f => f.stage === "door" || f.stage === "reply" || f.stage === "end")) return;      // lamps alone flicker well enough at half speed
+  last = now; if (!list.length) return; let more = false; if ([...seen].some(n => !seenBefore.has(n))) world.dirty = 4;
+  if (world.dirty <= 0 && !list.some(f => f.stage !== "names" && f.stage !== "photos") ) { seenBefore = seen; return; }
+  if (STILL && world.dirty <= 0) { seenBefore = seen; return; } world.dirty--;
+  for (const f of list) { const fresh = !seenBefore.has(f.stage), want = { door: "dusk", names: "dusk", reply: "wedding", end: "wedding" }[f.stage]; if (want) world.setTime(want, true);
+    if (f.stage === "funcs") { const i = clamp(Math.floor(f.t * 4), 0, 3); if (i !== fn) showFn(i); f.key = CONFIG.text.en.funcs[fn].key; f.sub = f.t >= 1 ? 1 : f.t * 4 - i; f.near = smooth(.46, .64, f.sub) * (i < 3 ? 1 - smooth(.94, 1, f.sub) : 1); world.setTime("crowd-" + f.key, fresh); }
+    if (f.stage === "photos") { const i = Math.round(f.t * 5); if (i !== photo) showPhoto(i); }
+    if (f.stage === "invite") f.open = STILL ? 1 : smooth(.02, .36, f.t); if (f.stage === "invite" || f.stage === "travel") beats(f.stage, f);
+    if (f.stage === "end") $("#end .last").classList.toggle("on", STILL || f.t > .72);
+    if (world.draw(f, now, dt)) more = true; }
+  seenBefore = seen; if (more) world.dirty = Math.max(world.dirty, 2);
 }
 function flat() { // this phone has no 3D: the same photos and words on a plain page
   world = null; root.classList.add("flat"); $("#open").disabled = false; $("#open").textContent = t.open; const bg = (s, n) => { $(s).style.backgroundImage = `linear-gradient(transparent 50%,rgb(16 11 8/.85)),url(${PHOTOS[n]})`; };
-  bg("#door", "door"); bg("#names .pin", "dusk"); bg("#reply .strip", "wedding"); bg("#end .pin", "wedding"); $("#end .last").classList.add("on"); $(".hint").hidden = true; showFn(fn, true);
+  bg("#door", "door"); bg("#names .pin", "dusk"); bg("#reply .strip", "wedding"); bg("#end .pin", "wedding"); $("#end .last").classList.add("on"); $(".hint").hidden = true; showFn(fn, true); $("#invite").classList.add("one", "two");
   const b = Object.assign(document.createElement("p"), { className: "bigname", textContent: $("#h1").textContent }); b.setAttribute("aria-hidden", "true"); $("#names .pin").append(b);
   const g = Object.assign(document.createElement("div"), { className: "grid" }); t.photos.forEach((c, i) => g.append(Object.assign(new Image(), { src: PHOTOS["photo-" + (i + 1)], alt: c, loading: "lazy" }))); $("#photos .pin").append(g);
   addEventListener("scroll", () => { const r = $("#funcs").getBoundingClientRect(); if (r.top < 0 && r.bottom > innerHeight) showFn(clamp(Math.floor(-r.top / (r.height - innerHeight) * 4), 0, 3)); }, { passive: true });
@@ -106,7 +120,7 @@ function flat() { // this phone has no 3D: the same photos and words on a plain 
   try {
     if (q.has("flat")) throw 0;
     const [w] = await Promise.all([makeWorld($("#gl"), PHOTOS, STILL), document.fonts.load('500 40px "Bodoni Moda"', "Arjun"), document.fonts.load('400 40px "Tiro Devanagari Hindi"', "अर्जुन")]);
-    world = w; w.names(CONFIG.names[lang], lang === "hi"); $("#open").disabled = false; $("#open").textContent = t.open; w.guests(guests); requestAnimationFrame(frame);
+    world = w; w.names(CONFIG.names[lang], lang === "hi"); w.places(t.places, lang === "hi"); if (STILL) root.classList.add("still"); $("#open").disabled = false; $("#open").textContent = t.open; w.guests(guests); requestAnimationFrame(frame);
     let rt; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { w.size(); w.names(CONFIG.names[lang], lang === "hi"); }, 80); }).observe($("#gl")); $("#gl").addEventListener("webglcontextlost", e => { e.preventDefault(); flat(); });
     if (q.has("og")) { enter(); $("#lang").hidden = true; }
     await w.rest(); root.classList.add("all");
