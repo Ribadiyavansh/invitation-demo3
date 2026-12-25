@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en" class="locked">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Arjun &amp; Saanvi, Jaipur, 19 to 21 November 2027</title>
+<meta name="description" content="Open the doors and walk into the haveli. A wedding in Jaipur, 19 to 21 November 2027.">
+<meta name="theme-color" content="#16110d">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Arjun &amp; Saanvi are getting married">
+<meta property="og:description" content="Jaipur, 19 to 21 November 2027. Open the doors and come in.">
+<meta property="og:url" content="https://invitation-demo3.vercel.app/">
+<meta property="og:image" content="https://invitation-demo3.vercel.app/images/og-cover.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 32V15C4 8 10 9 16 2c6 7 12 6 12 13v17z' fill='%231c3f66'/%3E%3Cpath d='M16 8v24' stroke='%23d9b86a' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+/*FONTS*/
+:root{--chuna:#f3ead9;--ink:#2a1d14;--indigo:#1c2547;--sindoor:#a8301f;--haldi:#d79c1c;--brass:#d9b86a;--night:#16110d;
+ --show:"Bodoni Moda","Tiro Devanagari Hindi",Georgia,serif;--read:"Spectral","Tiro Devanagari Hindi",Georgia,serif;--pad:clamp(22px,6vw,96px);--ease:cubic-bezier(.22,.8,.24,1)}
+*{box-sizing:border-box;margin:0}
+html{background:var(--night);color:var(--chuna);-webkit-text-size-adjust:100%;scrollbar-color:#6b5434 #16110d}
+html.locked,html.locked body{overflow:hidden;height:100%}
+body{font:400 1.125rem/1.55 var(--read);overflow-x:clip;-webkit-font-smoothing:antialiased}
+[lang=hi] body{line-height:1.7}
+h1,h2,h3{font:500 clamp(2.5rem,9.5vw,5.6rem)/1.02 var(--show);letter-spacing:-.015em;text-wrap:balance}
+[lang=hi] :is(h1,h2,h3){line-height:1.25;letter-spacing:0;font-size:clamp(2.2rem,8vw,4.6rem)}
+p{text-wrap:pretty}
+a{color:inherit}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#gl{position:fixed;inset:0;width:100%;height:100%;height:100lvh;display:block;z-index:0}
+main{position:relative;z-index:1}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--haldi);outline-offset:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:.55rem 1.6rem;border-radius:3px;background:var(--chuna);color:var(--ink);font-weight:500;text-decoration:none;transition:background-color .2s,transform .16s var(--ease)}
+.btn:active{transform:scale(.97)}
+.btn.red{background:var(--sindoor);color:#fff}
+.btn.line{background:none;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+@media(hover:hover){.btn:hover{background:#fff}.btn.red:hover{background:#8e2617}.btn.line:hover{background:rgb(255 255 255/.12)}}
+#lang{position:fixed;z-index:5;top:max(12px,env(safe-area-inset-top));right:12px;min-height:46px;padding:0 16px;border-radius:3px;background:rgb(22 17 13/.72);color:var(--chuna);font-size:1rem}
+
+/* the door */
+#door{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:flex-end;gap:.7rem;padding:0 var(--pad) max(26px,env(safe-area-inset-bottom));text-align:center;touch-action:none;cursor:grab;background:linear-gradient(transparent 58%,rgb(16 11 8/.86) 84%);transition:opacity .5s}
+#door .who{font:500 clamp(1.9rem,7.6vw,3.4rem)/1.12 var(--show);overflow-wrap:anywhere}
+#door p{max-width:24em;margin-inline:auto}
+#who[hidden]+p{font:500 clamp(1.7rem,7vw,3rem)/1.18 var(--show);max-width:13em}
+[lang=hi] #who[hidden]+p{line-height:1.4}
+#door .btn{align-self:center;min-width:220px;margin-top:.4rem}
+#door .btn[disabled]{background:rgb(243 234 217/.2);color:var(--chuna);cursor:default}
+#door.off{opacity:0;pointer-events:none}
+#skip{align-self:center;min-height:44px;padding:0 1rem;text-decoration:underline;text-underline-offset:.25em;font-size:1rem}
+
+.stage{position:relative}
+.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.solid{position:relative;padding:clamp(84px,13vh,150px) var(--pad);min-height:100vh;min-height:100svh}
+
+#names{height:190vh;height:190svh}
+#names .dates{position:absolute;left:0;right:0;bottom:0;padding:34vh var(--pad) max(34px,env(safe-area-inset-bottom));text-align:center;background:linear-gradient(transparent,rgb(16 11 8/.82) 78%);font:500 clamp(1.7rem,6.6vw,3.2rem)/1.2 var(--show)}
+#names .dates span{display:block}
+#names .dates{transition:opacity .9s}.locked #names .dates{opacity:0}
+
+#invite{background:var(--chuna);color:var(--ink);display:grid;align-content:center;gap:clamp(3rem,8vh,5.5rem)}
+#invite .lead{font:500 clamp(1.8rem,6.6vw,3.6rem)/1.2 var(--show);max-width:19em;letter-spacing:-.01em}
+[lang=hi] #invite .lead{line-height:1.45;font-size:clamp(1.55rem,5.6vw,3rem)}
+#invite .two{display:grid;gap:1.8rem}
+#invite b{display:block;font:500 1.7rem/1.25 var(--show);color:var(--sindoor)}
+#invite .more{max-width:32em}
+
+#funcs{height:400vh;height:400svh}
+#funcs .look{position:absolute;inset:0 0 auto;height:61%;touch-action:pan-y;cursor:grab}
+#funcs .look:active{cursor:grabbing}
+#funcs .hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);padding:.3rem .95rem;border-radius:3px;background:rgb(22 17 13/.76);font-size:1rem;white-space:nowrap;transition:opacity .4s;pointer-events:none}
+#funcs .hint.off{opacity:0}
+#funcs .panel{position:absolute;inset:61% 0 0;background:var(--night);padding:0 0 max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.tabs{display:grid;grid-template-columns:.82fr 1.15fr 1.05fr .82fr;border-bottom:1px solid rgb(243 234 217/.2)}
+.tabs button{min-height:58px;padding:.3rem .35rem;font-size:1rem;line-height:1.15;color:#d5c7ae;box-shadow:inset 0 0 0 var(--haldi);transition:box-shadow .25s,color .25s}
+.tabs button[aria-selected=true]{color:#fff;box-shadow:inset 0 3px 0 var(--haldi)}
+.info{flex:1;padding:1.1rem var(--pad) .3rem;display:flex;flex-direction:column;gap:.4rem;min-height:0}
+.info h3{font-size:clamp(1.9rem,8vw,3.6rem)}
+[lang=hi] .info h3{font-size:clamp(1.7rem,7vw,3.2rem)}
+.info .when{color:var(--brass);font-weight:500}
+.info .wear{margin-top:auto}
+
+#travel{background:#e7dac1;color:var(--ink)}
+#travel h2{margin-bottom:clamp(2.2rem,6vh,4rem)}
+#travel dl{display:grid;gap:1.9rem}
+#travel dt{font:500 1.55rem/1.25 var(--show);color:var(--indigo);margin-bottom:.3rem}
+#travel dd{margin:0;max-width:34em}
+#travel .btn{margin-top:2.6rem;background:var(--indigo);color:#fff}
+
+#photos{height:500vh;height:500svh}
+#photos .pin{touch-action:pan-y;cursor:grab}
+#photos h2{position:absolute;top:0;left:0;right:0;padding:max(76px,env(safe-area-inset-top)) var(--pad) 3rem;font-size:clamp(2rem,8vw,3.6rem);text-align:center;background:linear-gradient(rgb(16 11 8/.78),transparent)}
+#photos .cap{position:absolute;inset:auto 0 0;padding:22vh var(--pad) max(22px,env(safe-area-inset-bottom));text-align:center;background:linear-gradient(transparent,rgb(16 11 8/.88) 66%);pointer-events:none;display:grid;gap:.7rem;justify-items:center}
+#photos .cap button{pointer-events:auto;min-height:48px}
+#photos .cap p{font-size:1.25rem}
+
+#date{background:var(--indigo);display:grid;align-content:center;gap:clamp(2rem,6vh,3.6rem)}
+.month{width:100%;max-width:560px}
+.month p{margin-bottom:.8rem;font-size:1.25rem}
+.month div{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:1.125rem}
+.month span{display:grid;place-items:center;aspect-ratio:1;color:#c3c8dd}
+.month .h{aspect-ratio:auto;padding-bottom:.4rem;color:#aab1cd}
+.month .on{color:var(--indigo);background:var(--haldi);font:500 1.7rem/1 var(--show)}
+.month .on.a{border-radius:50% 0 0 50%}.month .on.z{border-radius:0 50% 50% 0}
+#count{display:flex;gap:1.6rem;font-size:1.125rem;flex-wrap:wrap}
+#count b{display:block;font:500 clamp(2.6rem,12vw,5rem)/1 var(--show);font-variant-numeric:lining-nums tabular-nums}
+#date .btn{justify-self:start}
+
+#reply .strip{position:sticky;top:0;height:42vh;height:42svh}
+#reply .sheet{position:relative;background:var(--night);padding:1.8rem var(--pad) clamp(70px,12vh,120px)}
+#reply h2{margin-bottom:.4rem}
+#reply form{display:grid;gap:1.6rem;margin-top:1.8rem;max-width:560px}
+#reply label.t,#reply .t{display:block;margin-bottom:.45rem;font-weight:500;padding:0}
+#reply fieldset{border:0;padding:0;min-width:0}
+#reply input[type=text]{width:100%;min-height:54px;padding:0 1rem;border:1.5px solid #8d7a5f;border-radius:3px;background:#241b14;color:#fff}
+.step{display:flex;align-items:center;gap:1.1rem}
+.step button{width:54px;height:54px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #8d7a5f;font-size:1.6rem;line-height:1;transition:transform .16s var(--ease)}
+.step button:active{transform:scale(.94)}
+.step button[disabled]{opacity:.4;cursor:default}
+.step output{min-width:1.4em;text-align:center;font:500 2.6rem/1 var(--show);font-variant-numeric:lining-nums}
+.days{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.days label{position:relative;display:grid;place-items:center;min-height:54px;padding:0 .3rem;border-radius:3px;box-shadow:inset 0 0 0 1.5px #8d7a5f;cursor:pointer;font-size:1.0625rem;transition:background-color .2s,color .2s}
+.days input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.days label:has(:checked){background:var(--haldi);color:var(--ink);box-shadow:none;font-weight:500}
+.days label:has(:focus-visible){outline:3px solid #fff;outline-offset:3px}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
+#err{color:#ffc2a8;min-height:1.6em;margin:-.9rem 0}
+
+#end{height:230vh;height:230svh}
+#end .last{position:absolute;inset:0;padding:21.5vh 21vw max(26px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;background:linear-gradient(transparent 74%,rgb(16 11 8/.8) 90%);opacity:0;transform:translateY(14px);transition:opacity .6s var(--ease),transform .6s var(--ease);visibility:hidden}
+#end .last.on{opacity:1;transform:none;visibility:visible}
+#end h2{font-size:clamp(1.9rem,8.4vw,3.4rem)}
+#end p{margin:.6rem 0 0;max-width:24em;text-shadow:0 1px 10px rgb(10 12 28/.9)}
+#end .acts{justify-content:center;margin:auto -18vw 0}
+
+dialog{border:0;padding:0;margin:auto;background:none;color:var(--chuna);max-width:94vw;max-height:94vh;text-align:center}
+dialog::backdrop{background:rgb(12 8 6/.93)}
+dialog img{display:block;max-width:min(92vw,680px);max-height:74vh;margin:auto;border-radius:2px}
+dialog p{margin:.8rem 0}
+
+/* wide screens are laid out on their own terms */
+@media(min-width:900px){
+ #door{justify-content:center;align-items:flex-start;text-align:left;background:none}
+ #who[hidden]+p{font-size:2.5vw}
+ #door>*,#who[hidden]+p{max-width:calc(min(46vw,50vw - 29vh) - clamp(48px,6vw,110px))}
+ #door p{margin:0}#door .btn,#skip{align-self:flex-start}#skip{padding:0}
+ #door{padding-left:clamp(48px,6vw,110px)}
+ #invite{grid-template-columns:1.5fr 1fr;align-items:end;column-gap:7vw}
+ #invite .more{grid-column:1}#invite .two{grid-row:1/3;grid-column:2;gap:2.6rem}
+ #funcs .look{inset:0 0 0 38%;height:100%}
+ #funcs .panel{inset:0 62% 0 0;justify-content:center;padding:0 0 0 0}
+ .tabs{order:2;display:flex;flex-direction:column;border:0;margin:2.6rem var(--pad) 0;max-width:300px}
+ .tabs button{text-align:left;min-height:50px;padding:0 1rem;border-top:1px solid rgb(243 234 217/.18);font-size:1.0625rem}
+ .tabs button[aria-selected=true]{box-shadow:inset 3px 0 0 var(--haldi)}
+ .info{flex:none;min-height:19rem;padding-block:0}.info .wear{margin-top:.6rem}
+ #travel dl{grid-template-columns:1fr 1fr;gap:3rem 7vw}
+ #photos .cap{padding-top:12vh}
+ #date{grid-template-columns:1fr 1fr;column-gap:8vw;align-items:start}
+ #date h2,#date .rest{grid-column:1}#date .month{grid-column:2;grid-row:1/3}
+ #date .rest{align-self:end}
+ #end .last{inset:0 auto 0 0;padding:0 0 0 clamp(48px,6vw,110px);width:min(46%,calc(50vw - 29vh));justify-content:center;align-items:flex-start;text-align:left;background:none}#end .acts{margin:1.8rem 0 0;justify-content:flex-start}
+ #reply{display:grid;grid-template-columns:1fr 1fr}
+ #reply .strip{height:100vh}#reply .sheet{padding-block:12vh}
+}
+#date .rest{display:grid;gap:2rem}
+@media(max-height:700px) and (max-width:899px){.info{padding-top:.7rem;gap:.15rem;line-height:1.4}.tabs button{min-height:50px}#funcs .look{height:53%}#funcs .panel{top:53%}}
+@media(max-width:350px){body{font-size:1.0625rem}}
+
+/* no 3D on this phone: the same photos and words, flat */
+.flat #gl{display:none}
+.flat :is(#door,#names .pin,#funcs .look,#reply .strip,#end .pin){background-size:cover;background-position:center}
+.flat :is(#names .pin,#end .pin,#door)::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgb(16 11 8/.62),rgb(16 11 8/.2) 55%)}.flat :is(#names .pin,#end .pin){isolation:isolate}
+@media(min-width:900px){.flat :is(#end .pin,#door)::before{background:linear-gradient(90deg,rgb(16 11 8/.94) 34%,transparent 80%)}}
+.flat :is(#names,#end,#photos){height:auto}
+.flat #photos .pin{position:static;height:auto;padding:0 var(--pad) 3rem;background:var(--night)}
+.flat #photos h2{position:static;padding-inline:0}.flat #photos .cap{display:none}
+.flat .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.flat .grid img{width:100%;display:block}
+.flat .bigname{position:absolute;inset:16vh 0 auto;text-align:center;font:500 clamp(3.6rem,17vw,8rem)/1 var(--show)}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<button id="lang" type="button"></button>
+<div id="door">
+  <p class="who" id="who" hidden></p>
+  <p data-k="doorLine">Arjun and Saanvi are getting married. Come in.</p>
+  <button class="btn" id="open" type="button" disabled data-k="loading">Lighting the lamps</button>
+  <button id="skip" type="button" data-k="skip">Skip to the invitation</button>
+</div>
+<main id="main" inert>
+  <section id="names" class="stage"><div class="pin">
+    <h1 class="vh" id="h1">Arjun &amp; Saanvi</h1>
+    <p class="dates"><span data-k="dates">19 to 21 November 2027</span><span data-k="city">Jaipur</span></p>
+  </div></section>
+
+  <section id="invite" class="solid">
+    <p class="lead" data-k="inviteLead"></p>
+    <div class="two"><p><b data-k="groom"></b><span data-k="groomOf"></span></p><p><b data-k="bride"></b><span data-k="brideOf"></span></p></div>
+    <p class="more" data-k="inviteMore"></p>
+  </section>
+
+  <section id="funcs" class="stage" aria-labelledby="fh"><div class="pin">
+    <h2 class="vh" id="fh" data-k="funcsTitle"></h2>
+    <div class="look"><p class="hint" data-k="drag"></p></div>
+    <div class="panel">
+      <div class="tabs" role="tablist" aria-labelledby="fh"></div>
+      <div class="info" id="info" role="tabpanel" tabindex="0"><h3></h3><p class="when"></p><p class="what"></p><p class="wear"></p></div>
+    </div>
+  </div></section>
+
+  <section id="travel" class="solid">
+    <h2 data-k="travelTitle"></h2><dl></dl>
+    <a class="btn" id="map" target="_blank" rel="noopener" data-k="map"></a>
+  </section>
+
+  <section id="photos" class="stage"><div class="pin">
+    <h2 data-k="photosTitle"></h2>
+    <div class="cap"><p id="cap"></p><button class="btn line" id="big" type="button" data-k="photoOpen"></button></div>
+  </div></section>
+
+  <section id="date" class="solid">
+    <h2 data-k="dateTitle"></h2>
+    <div class="month"><p data-k="monthName"></p><div id="cal"></div></div>
+    <div class="rest"><div id="count"></div><a class="btn" id="save" target="_blank" rel="noopener" data-k="save"></a></div>
+  </section>
+
+  <section id="reply" class="stage"><div class="strip"></div>
+    <div class="sheet"><h2 data-k="replyTitle"></h2><p data-k="replyLead"></p>
+      <form novalidate>
+        <div><label class="t" for="nm" data-k="yourName"></label><input type="text" id="nm" maxlength="60" autocomplete="name"></div>
+        <div role="group" aria-labelledby="gl2"><span class="t" id="gl2" data-k="guests"></span><div class="step"><button type="button" id="less" data-al="less">−</button><output id="n" aria-live="polite">2</output><button type="button" id="more" data-al="more">+</button></div></div>
+        <fieldset><legend class="t" data-k="coming"></legend><div class="days"></div></fieldset>
+        <p id="err" role="alert"></p>
+        <div class="acts"><button class="btn red" type="submit" data-k="send"></button><button class="btn line" type="button" id="no" data-k="cannot"></button></div>
+      </form></div>
+  </section>
+
+  <section id="end" class="stage"><div class="pin"><div class="last">
+    <h2 data-k="endTitle"></h2><p data-k="endLine"></p>
+    <div class="acts"><button class="btn" type="button" id="share" data-k="share"></button><button class="btn line" type="button" id="again" data-k="again"></button></div>
+  </div></div></section>
+</main>
+<dialog id="box"><img alt=""><p></p><button class="btn" type="button" data-k="close"></button></dialog>
+<noscript><p style="position:fixed;inset:auto 0 0;z-index:9;padding:20px;background:#16110d;text-align:center">Arjun &amp; Saanvi, 19 to 21 November 2027, Jaipur. Please turn on JavaScript to open the full invitation.</p></noscript>
+<!--SCRIPT-->
+</body>
+</html>
